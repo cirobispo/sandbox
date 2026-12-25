@@ -33,7 +33,7 @@ func (p placar) Tipo() placares.TipoDoPlacar {
 	return placares.TPPonto
 }
 
-func executarTest(ladoInicial turnos.Lado, pontoDecisivo bool, results []placar, PlacarA, PlacarB int, t *testing.T) (bool, Jogo) {
+func executarTest(ladoInicial turnos.Lado, pontoDecisivo bool, results []placar, PlacarA, PlacarB int, t *testing.T) (bool, PlacarJogo) {
 	jogo := New(ladoInicial, pontoDecisivo)
 	for i, _ := range results {
 		jogo.AdicionarPlacar(results[i])

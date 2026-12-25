@@ -39,7 +39,7 @@ func (p placar) Tipo() placares.TipoDoPlacar {
 	return placares.TPPonto
 }
 
-func executarTest(param ParamOption, results []placar, PlacarA, PlacarB int, t *testing.T) (bool, *TieBreak) {
+func executarTest(param ParamOption, results []placar, PlacarA, PlacarB int, t *testing.T) (bool, *PlacarTieBreak) {
 	tieBreak := New(param)
 	for i, _ := range results {
 		err := tieBreak.AdicionarPlacar(results[i])

@@ -8,9 +8,9 @@ import (
 )
 
 type AoMudarPlacar func(placarA, placarB int, tieBreak, terminado bool)
-type ParamOption func(s *Set)
+type ParamOption func(s *PlacarSet)
 
-type Set struct {
+type PlacarSet struct {
 	ladoInicio           turnos.Lado
 	maiorEmpate          int
 	jogosConfirmaVitoria int
@@ -20,7 +20,7 @@ type Set struct {
 }
 
 func SetPadrao(ladoInicio turnos.Lado) ParamOption {
-	return func(score *Set) {
+	return func(score *PlacarSet) {
 		score.ladoInicio = ladoInicio
 		score.maiorEmpate = 6
 		score.jogosConfirmaVitoria = 2
@@ -28,7 +28,7 @@ func SetPadrao(ladoInicio turnos.Lado) ParamOption {
 }
 
 func TamanhoVantagemETieBreak(ladoInicio turnos.Lado, tamanho int, jogoDecisivo, tieBreakNoMaiorEmpate bool) ParamOption {
-	return func(placar *Set) {
+	return func(placar *PlacarSet) {
 		placar.ladoInicio = ladoInicio
 		placar.maiorEmpate = tamanho
 		placar.jogosConfirmaVitoria = 2
@@ -38,8 +38,8 @@ func TamanhoVantagemETieBreak(ladoInicio turnos.Lado, tamanho int, jogoDecisivo,
 	}
 }
 
-func New(param ParamOption) Set {
-	result := Set{
+func New(param ParamOption) PlacarSet {
+	result := PlacarSet{
 		placarA:              0,
 		placarB:              0,
 		eventosAoMudarPlacar: make([]AoMudarPlacar, 0),
@@ -52,7 +52,7 @@ func New(param ParamOption) Set {
 	return result
 }
 
-func (s Set) executarAoMudarPlacar(placarA, placarB int) {
+func (s PlacarSet) executarAoMudarPlacar(placarA, placarB int) {
 	done, isTieBreak := s.Terminado(), s.IsTieBreak()
 	for i := range s.eventosAoMudarPlacar {
 		event := s.eventosAoMudarPlacar[i]
@@ -60,7 +60,7 @@ func (s Set) executarAoMudarPlacar(placarA, placarB int) {
 	}
 }
 
-func (s *Set) placares() (*int, *int) {
+func (s *PlacarSet) placares() (*int, *int) {
 	sA, sB := &s.placarA, &s.placarB
 	if s.ladoInicio == turnos.LadoB {
 		sA, sB = &s.placarB, &s.placarA
@@ -69,11 +69,11 @@ func (s *Set) placares() (*int, *int) {
 	return sA, sB
 }
 
-func (s *Set) AdicionarAoMudarPlacar(event AoMudarPlacar) {
+func (s *PlacarSet) AdicionarAoMudarPlacar(event AoMudarPlacar) {
 	s.eventosAoMudarPlacar = append(s.eventosAoMudarPlacar, event)
 }
 
-func (s Set) verificarEstado(placar placares.EstadoEParametroPlacar) error {
+func (s PlacarSet) verificarEstado(placar placares.EstadoEParametroPlacar) error {
 	if s.Terminado() {
 		return errors.New("Set já terminado")
 	}
@@ -89,7 +89,7 @@ func (s Set) verificarEstado(placar placares.EstadoEParametroPlacar) error {
 	return nil
 }
 
-func (s *Set) AdicionarPlacar(placar placares.EstadoEParametroPlacar) error {
+func (s *PlacarSet) AdicionarPlacar(placar placares.EstadoEParametroPlacar) error {
 	if err := s.verificarEstado(placar); err != nil {
 		return err
 	}
@@ -106,19 +106,19 @@ func (s *Set) AdicionarPlacar(placar placares.EstadoEParametroPlacar) error {
 	return nil
 }
 
-func (s Set) Resultado() (int, int) {
+func (s PlacarSet) Resultado() (int, int) {
 	return s.placarA, s.placarB
 }
 
-func (s Set) Lado() placares.LadoDoPlacar {
+func (s PlacarSet) Lado() placares.LadoDoPlacar {
 	return placares.Lado(s)
 }
 
-func (s Set) Tipo() placares.TipoDoPlacar {
+func (s PlacarSet) Tipo() placares.TipoDoPlacar {
 	return placares.TPSet
 }
 
-func (s Set) Terminado() bool {
+func (s PlacarSet) Terminado() bool {
 	sA, sB := s.Resultado()
 
 	diff := s.jogosConfirmaVitoria
@@ -133,7 +133,7 @@ func (s Set) Terminado() bool {
 	return result
 }
 
-func (s Set) IsTieBreak() bool {
+func (s PlacarSet) IsTieBreak() bool {
 	sA, sB := s.Resultado()
 	tie := s.maiorEmpate
 	if s.jogosConfirmaVitoria == 1 {

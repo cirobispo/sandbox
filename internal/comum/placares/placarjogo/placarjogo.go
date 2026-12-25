@@ -9,7 +9,7 @@ import (
 
 type AoMudarPlacar func(placarA, placarB int, terminado bool)
 
-type Jogo struct {
+type PlacarJogo struct {
 	ladoInicial      turnos.Lado
 	pontoDecisivo    bool
 	placarA, placarB int
@@ -17,8 +17,8 @@ type Jogo struct {
 	eventosAoMudarPlacar []AoMudarPlacar
 }
 
-func New(ladoInicial turnos.Lado, pontoDecisivo bool) *Jogo {
-	return &Jogo{
+func New(ladoInicial turnos.Lado, pontoDecisivo bool) *PlacarJogo {
+	return &PlacarJogo{
 		ladoInicial:          ladoInicial,
 		pontoDecisivo:        pontoDecisivo,
 		placarA:              0,
@@ -27,7 +27,7 @@ func New(ladoInicial turnos.Lado, pontoDecisivo bool) *Jogo {
 	}
 }
 
-func (j *Jogo) placares() (*int, *int) {
+func (j *PlacarJogo) placares() (*int, *int) {
 	sA, sB := &j.placarA, &j.placarB
 	if j.ladoInicial == turnos.LadoB {
 		sA, sB = &j.placarB, &j.placarA
@@ -36,7 +36,7 @@ func (j *Jogo) placares() (*int, *int) {
 	return sA, sB
 }
 
-func (j *Jogo) placarInvertido(side *int) *int {
+func (j *PlacarJogo) placarInvertido(side *int) *int {
 	sA, sB := j.placares()
 	if side == sA {
 		return sB
@@ -44,7 +44,7 @@ func (j *Jogo) placarInvertido(side *int) *int {
 	return sA
 }
 
-func (j Jogo) executarEventosAoMudarPlacar() {
+func (j PlacarJogo) executarEventosAoMudarPlacar() {
 	if len(j.eventosAoMudarPlacar) > 0 {
 		placarA, placarB := j.Resultado()
 		terminado := j.Terminado()
@@ -55,7 +55,7 @@ func (j Jogo) executarEventosAoMudarPlacar() {
 	}
 }
 
-func (j Jogo) verificarEstado(placar placares.EstadoEParametroPlacar) error {
+func (j PlacarJogo) verificarEstado(placar placares.EstadoEParametroPlacar) error {
 	if j.Terminado() {
 		return errors.New("Jogo já terminado.")
 	}
@@ -71,7 +71,7 @@ func (j Jogo) verificarEstado(placar placares.EstadoEParametroPlacar) error {
 	return nil
 }
 
-func (j *Jogo) AdicionarPlacar(placarPonto placares.EstadoEParametroPlacar) error {
+func (j *PlacarJogo) AdicionarPlacar(placarPonto placares.EstadoEParametroPlacar) error {
 	if err := j.verificarEstado(placarPonto); err != nil {
 		return err
 	}
@@ -96,23 +96,23 @@ func (j *Jogo) AdicionarPlacar(placarPonto placares.EstadoEParametroPlacar) erro
 	return nil
 }
 
-func (j *Jogo) AdicionaAoMudarPlacar(event AoMudarPlacar) {
+func (j *PlacarJogo) AdicionaAoMudarPlacar(event AoMudarPlacar) {
 	j.eventosAoMudarPlacar = append(j.eventosAoMudarPlacar, event)
 }
 
-func (j Jogo) Resultado() (int, int) {
+func (j PlacarJogo) Resultado() (int, int) {
 	return j.placarA, j.placarB
 }
 
-func (j Jogo) Lado() placares.LadoDoPlacar {
+func (j PlacarJogo) Lado() placares.LadoDoPlacar {
 	return placares.Lado(j)
 }
 
-func (j Jogo) Tipo() placares.TipoDoPlacar {
+func (j PlacarJogo) Tipo() placares.TipoDoPlacar {
 	return placares.TPJogo
 }
 
-func (j Jogo) Terminado() bool {
+func (j PlacarJogo) Terminado() bool {
 	sA, sB := j.placarA, j.placarB
 	diff := 2
 	if j.pontoDecisivo {

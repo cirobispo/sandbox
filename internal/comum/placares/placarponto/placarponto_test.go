@@ -45,10 +45,10 @@ func Ace(t *testing.T, lado turnos.Lado) *ponto.Ponto {
 	tu := turno.New(turno.DefinindoLado(lado))
 	ConfiguraTurno(t, tu)
 	p := ponto.New(tu)
-	alertarGolpe(t, &p)
+	alertarGolpe(t, p)
 	p.AdicionarGolpe(golpe.NewAce())
 
-	return &p
+	return p
 }
 
 func ServicoPlus1(t *testing.T, lado turnos.Lado) *ponto.Ponto {
@@ -56,13 +56,13 @@ func ServicoPlus1(t *testing.T, lado turnos.Lado) *ponto.Ponto {
 	tu := turno.New(turno.DefinindoLado(lado))
 	ConfiguraTurno(t, tu)
 	p := ponto.New(tu)
-	alertarGolpe(t, &p)
+	alertarGolpe(t, p)
 
 	p.AdicionarGolpe(golpe.NewServicoDentro())
 	p.AdicionarGolpe(golpe.NewRetornoDentro())
 	p.AdicionarGolpe(golpe.NewWinner())
 
-	return &p
+	return p
 }
 
 func ServicoEWinner(t *testing.T, lado turnos.Lado) *ponto.Ponto {
@@ -70,20 +70,20 @@ func ServicoEWinner(t *testing.T, lado turnos.Lado) *ponto.Ponto {
 	tu := turno.New(turno.DefinindoLado(lado))
 	ConfiguraTurno(t, tu)
 	p := ponto.New(tu)
-	alertarGolpe(t, &p)
+	alertarGolpe(t, p)
 
 	p.AdicionarGolpe(golpe.NewServicoDentro())
 	p.AdicionarGolpe(golpe.NewWinner())
 
-	return &p
+	return p
 }
 
 func AvaliarPlacarPonto(t *testing.T, p *ponto.Ponto, ladoDoPonto pontos.Lado) PlacarPonto {
 	t.Logf("Lado inicial da bola: %v , Lado do ponto: %v, Lado esperado: %v", ladoInicial, p.LadoDoPonto(), ladoDoPonto) //, ", Lado da bola:", p.LadoDaBola())
 
-	placar := New(p, ladoInicial, 3)
-	pA, pB := placar.Resultado()
-	t.Log("Resultado: ", pA, pB)
+	placar := New(p)
+	// pA, pB := placar.Resultado()
+	// t.Log("Resultado: ", pA, pB)
 	if p.LadoDoPonto() != ladoDoPonto {
 		t.Errorf("Resultado não é o esperado. Resultado %v, esperado: %v ", p.LadoDoPonto(), ladoDoPonto)
 	}

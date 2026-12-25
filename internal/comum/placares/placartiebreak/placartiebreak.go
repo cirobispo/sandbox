@@ -11,9 +11,9 @@ type AoMudarPlacar func(placarA, placarB int, terminado bool)
 type AoMudarSacador func(lado turnos.Lado)
 type TestaEncerramento func(valores ...int) bool
 
-type ParamOption func(t *TieBreak)
+type ParamOption func(t *PlacarTieBreak)
 
-type TieBreak struct {
+type PlacarTieBreak struct {
 	ladoInicial       turnos.Lado
 	pontoDecisivo     bool
 	placarA, placarB  int
@@ -53,7 +53,7 @@ func testaEncerrarEm10(valores ...int) bool {
 }
 
 func ChegarEm7(ladoInicial turnos.Lado, pontoDecisivo bool) ParamOption {
-	return func(t *TieBreak) {
+	return func(t *PlacarTieBreak) {
 		t.ladoInicial = ladoInicial
 		t.pontoDecisivo = pontoDecisivo
 		t.DefinirTestaEncerramento(testaEncerrarEm7)
@@ -61,15 +61,15 @@ func ChegarEm7(ladoInicial turnos.Lado, pontoDecisivo bool) ParamOption {
 }
 
 func ChegarEm10(ladoInicial turnos.Lado, pontoDecisivo bool) ParamOption {
-	return func(t *TieBreak) {
+	return func(t *PlacarTieBreak) {
 		t.ladoInicial = ladoInicial
 		t.pontoDecisivo = pontoDecisivo
 		t.DefinirTestaEncerramento(testaEncerrarEm10)
 	}
 }
 
-func New(param ParamOption) *TieBreak {
-	result := &TieBreak{
+func New(param ParamOption) *PlacarTieBreak {
+	result := &PlacarTieBreak{
 		placarA:              0,
 		placarB:              0,
 		eventosAoMudarPlacar: make([]AoMudarPlacar, 0),
@@ -79,7 +79,7 @@ func New(param ParamOption) *TieBreak {
 	return result
 }
 
-func (j TieBreak) QuemEstaSacando(qualPonto uint) turnos.Lado {
+func (j PlacarTieBreak) QuemEstaSacando(qualPonto uint) turnos.Lado {
 	trocasDeSacador := uint(j.placarA+j.placarB) + 1
 	if qualPonto > 0 {
 		trocasDeSacador = (qualPonto + 1)
@@ -91,7 +91,7 @@ func (j TieBreak) QuemEstaSacando(qualPonto uint) turnos.Lado {
 	return j.ladoInicial
 }
 
-func (j *TieBreak) placares() (*int, *int) {
+func (j *PlacarTieBreak) placares() (*int, *int) {
 	sA, sB := &j.placarA, &j.placarB
 	if j.ladoInicial == turnos.LadoB {
 		sA, sB = &j.placarB, &j.placarA
@@ -100,7 +100,7 @@ func (j *TieBreak) placares() (*int, *int) {
 	return sA, sB
 }
 
-func (j *TieBreak) placarInvertido(side *int) *int {
+func (j *PlacarTieBreak) placarInvertido(side *int) *int {
 	sA, sB := j.placares()
 	if side == sA {
 		return sB
@@ -108,7 +108,7 @@ func (j *TieBreak) placarInvertido(side *int) *int {
 	return sA
 }
 
-func (j TieBreak) executarEventosAoMudarPlacar() {
+func (j PlacarTieBreak) executarEventosAoMudarPlacar() {
 	if len(j.eventosAoMudarPlacar) > 0 {
 		placarA, placarB := j.Resultado()
 		terminado := j.Terminado()
@@ -119,7 +119,7 @@ func (j TieBreak) executarEventosAoMudarPlacar() {
 	}
 }
 
-func (j TieBreak) verificarEstado(placar placares.EstadoEParametroPlacar) error {
+func (j PlacarTieBreak) verificarEstado(placar placares.EstadoEParametroPlacar) error {
 	if j.Terminado() {
 		return errors.New("Tie Break já encerrado.")
 	}
@@ -135,7 +135,7 @@ func (j TieBreak) verificarEstado(placar placares.EstadoEParametroPlacar) error 
 	return nil
 }
 
-func (j *TieBreak) AdicionarPlacar(placarPonto placares.EstadoEParametroPlacar) error {
+func (j *PlacarTieBreak) AdicionarPlacar(placarPonto placares.EstadoEParametroPlacar) error {
 	if err := j.verificarEstado(placarPonto); err != nil {
 		return err
 	}
@@ -158,28 +158,28 @@ func (j *TieBreak) AdicionarPlacar(placarPonto placares.EstadoEParametroPlacar) 
 	return nil
 }
 
-func (j *TieBreak) AdicionaAoMudarPlacar(event AoMudarPlacar) {
+func (j *PlacarTieBreak) AdicionaAoMudarPlacar(event AoMudarPlacar) {
 	j.eventosAoMudarPlacar = append(j.eventosAoMudarPlacar, event)
 }
 
-func (j *TieBreak) DefinirTestaEncerramento(teste TestaEncerramento) {
+func (j *PlacarTieBreak) DefinirTestaEncerramento(teste TestaEncerramento) {
 	j.testaEncerramento = teste
 }
 
-func (j TieBreak) Resultado() (int, int) {
+func (j PlacarTieBreak) Resultado() (int, int) {
 	A, B := j.placares()
 	return *A, *B
 }
 
-func (j TieBreak) Lado() placares.LadoDoPlacar {
+func (j PlacarTieBreak) Lado() placares.LadoDoPlacar {
 	return placares.Lado(j)
 }
 
-func (j TieBreak) Tipo() placares.TipoDoPlacar {
+func (j PlacarTieBreak) Tipo() placares.TipoDoPlacar {
 	return placares.TPJogo
 }
 
-func (j TieBreak) Terminado() bool {
+func (j PlacarTieBreak) Terminado() bool {
 	placarA, placaB, pontoDecisivo := j.placarA, j.placarB, 0
 	if j.pontoDecisivo {
 		pontoDecisivo = 1
