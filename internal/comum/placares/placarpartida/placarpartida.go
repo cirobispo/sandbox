@@ -8,9 +8,9 @@ import (
 )
 
 type AoPontuarNaPartida func(placarA, placarB int, terminado bool)
-type ParamOption func(p *Partida)
+type ParamOption func(p *PlacarPartida)
 
-type Partida struct {
+type PlacarPartida struct {
 	ladoInicial      turnos.Lado
 	melhorDe         int
 	placarA, placarB int
@@ -27,14 +27,14 @@ func MelhorDeCinco() ParamOption {
 }
 
 func TamanhoELado(ladoIncial turnos.Lado, melhorDe int) ParamOption {
-	return func(score *Partida) {
+	return func(score *PlacarPartida) {
 		score.ladoInicial = ladoIncial
 		score.melhorDe = melhorDe
 	}
 }
 
-func New(param ParamOption) Partida {
-	result := Partida{
+func New(param ParamOption) PlacarPartida {
+	result := PlacarPartida{
 		placarA:                   0,
 		placarB:                   0,
 		eventosAoPontuarNaPartida: make([]AoPontuarNaPartida, 0),
@@ -47,7 +47,7 @@ func New(param ParamOption) Partida {
 	return result
 }
 
-func (p Partida) executeEventosAoPontuarNaPartida(placarA, placarB int) {
+func (p PlacarPartida) executeEventosAoPontuarNaPartida(placarA, placarB int) {
 	done := p.Terminado()
 	for i := range p.eventosAoPontuarNaPartida {
 		event := p.eventosAoPontuarNaPartida[i]
@@ -55,7 +55,7 @@ func (p Partida) executeEventosAoPontuarNaPartida(placarA, placarB int) {
 	}
 }
 
-func (p *Partida) placares() (*int, *int) {
+func (p *PlacarPartida) placares() (*int, *int) {
 	sA, sB := &p.placarA, &p.placarB
 	if p.ladoInicial == turnos.LadoB {
 		sA, sB = &p.placarB, &p.placarA
@@ -64,11 +64,11 @@ func (p *Partida) placares() (*int, *int) {
 	return sA, sB
 }
 
-func (p *Partida) AdicionarEventoAoPontuarNaPartida(event AoPontuarNaPartida) {
+func (p *PlacarPartida) AdicionarEventoAoPontuarNaPartida(event AoPontuarNaPartida) {
 	p.eventosAoPontuarNaPartida = append(p.eventosAoPontuarNaPartida, event)
 }
 
-func (p Partida) verificarEstado(placar placares.EstadoEParametroPlacar) error {
+func (p PlacarPartida) verificarEstado(placar placares.EstadoEParametroPlacar) error {
 	if p.Terminado() { // am I acepting more points?
 		return errors.New("Match completed already.")
 	}
@@ -84,7 +84,7 @@ func (p Partida) verificarEstado(placar placares.EstadoEParametroPlacar) error {
 	return nil
 }
 
-func (p *Partida) AdicionarPlacar(placar placares.EstadoEParametroPlacar) error {
+func (p *PlacarPartida) AdicionarPlacar(placar placares.EstadoEParametroPlacar) error {
 	if err := p.verificarEstado(placar); err != nil {
 		return err
 	}
@@ -101,11 +101,11 @@ func (p *Partida) AdicionarPlacar(placar placares.EstadoEParametroPlacar) error 
 	return nil
 }
 
-func (p Partida) Resultado() (int, int) {
+func (p PlacarPartida) Resultado() (int, int) {
 	return p.placarA, p.placarB
 }
 
-func (p Partida) Terminado() bool {
+func (p PlacarPartida) Terminado() bool {
 	sA, sB := p.Resultado()
 
 	amountToWin := (p.melhorDe / 2) + (p.melhorDe % 2)
@@ -117,10 +117,10 @@ func (p Partida) Terminado() bool {
 	return result
 }
 
-func (p Partida) Lado() placares.LadoDoPlacar {
+func (p PlacarPartida) Lado() placares.LadoDoPlacar {
 	return placares.Lado(p)
 }
 
-func (p Partida) Tipo() placares.TipoDoPlacar {
+func (p PlacarPartida) Tipo() placares.TipoDoPlacar {
 	return placares.TPPartida
 }
